@@ -1,0 +1,70 @@
+<section class="teacher container section">
+  <header class="teacher__head">
+    <div>
+      <p class="label">Espace professeur</p>
+      <h1>{{ data()?.className || 'Tableau de bord' }}</h1>
+    </div>
+    <a routerLink="/teacher/students" class="btn btn--solid">Élèves &amp; codes</a>
+  </header>
+
+  @if (loading()) {
+    <p class="muted">Chargement…</p>
+  } @else if (needsClass()) {
+    <div class="card empty">
+      <h3>Commencez par créer votre classe</h3>
+      <p class="muted">Créez votre classe et ajoutez vos élèves pour générer leurs codes de connexion.</p>
+      <a routerLink="/teacher/students" class="btn btn--accent">Créer ma classe</a>
+    </div>
+  } @else if (data(); as d) {
+    @if (d.students.length === 0) {
+      <div class="card empty">
+        <h3>Aucun élève pour l’instant</h3>
+        <p class="muted">Ajoutez des élèves pour suivre leur progression ici.</p>
+        <a routerLink="/teacher/students" class="btn btn--accent">Ajouter des élèves</a>
+      </div>
+    } @else {
+      <div class="grid-wrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th class="grid__name">Élève</th>
+              <th>Statut</th>
+              <th class="grid__num">Terminées</th>
+              @for (lang of languages; track lang.code) {
+                <th class="grid__lang">{{ lang.name }}</th>
+              }
+              <th class="grid__action"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of d.students; track s.id) {
+              <tr>
+                <td class="grid__name">
+                  <span class="grid__student">{{ s.prenom }} {{ s.nom }}</span>
+                  @if (s.email) { <span class="grid__email mono">{{ s.email }}</span> }
+                </td>
+                <td>
+                  @if (s.status === 'ACTIVE') {
+                    <span class="tag tag--ok">Actif</span>
+                  } @else {
+                    <span class="tag">En attente</span>
+                  }
+                </td>
+                <td class="grid__num">{{ s.lessonsCompleted }}</td>
+                @for (lang of languages; track lang.code) {
+                  <td class="grid__cell mono"
+                      [class.grid__cell--has]="completedFor(s, lang.code) > 0">
+                    {{ completedFor(s, lang.code) }}/{{ total(lang.code) }}
+                  </td>
+                }
+                <td class="grid__action">
+                  <a class="btn btn--sm btn--solid" [routerLink]="['/teacher/student', s.id]">Voir plus</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>

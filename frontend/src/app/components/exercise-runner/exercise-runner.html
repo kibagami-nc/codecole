@@ -1,0 +1,132 @@
+<div class="ex">
+  <div class="ex__prompt">
+    <span class="label">Exercice</span>
+    <p [innerHTML]="exercise().prompt"></p>
+  </div>
+
+  @if (targetOutput() !== null) {
+    <div class="ex__target">
+      <span class="ex__target-label mono">Ce que ton code doit afficher</span>
+      <pre class="ex__target-val">{{ targetOutput() }}</pre>
+    </div>
+  } @else if (targetContains()) {
+    <div class="ex__target">
+      <span class="ex__target-label mono">Ton code doit contenir</span>
+      <div class="ex__target-tags">
+        @for (n of targetContains(); track n) {
+          <code class="ex__target-chip">{{ n }}</code>
+        }
+      </div>
+    </div>
+  }
+
+  @if (example(); as ex) {
+    <div class="ex__example">
+      <span class="ex__example-label label">Exemple — observe, puis écris le tien</span>
+      @if (ex.prompt) {
+        <div class="ex__example-prompt" [innerHTML]="ex.prompt"></div>
+      }
+      @if (ex.html != null || ex.css != null) {
+        <div class="ex__cols">
+          <div class="ex__col">
+            @if (ex.html != null) {
+              <app-code-editor label="HTML" language="html" [value]="ex.html" [readonly]="true" [rows]="6" />
+            }
+            @if (ex.css != null) {
+              <app-code-editor label="CSS" language="css" [value]="ex.css" [readonly]="true" [rows]="6" />
+            }
+          </div>
+          <div class="ex__col">
+            <app-live-preview [html]="ex.html || ''" [css]="ex.css || ''" />
+          </div>
+        </div>
+      } @else {
+        <app-code-editor [label]="codeLabel()" [language]="exampleLang()" [value]="ex.code || ''" [readonly]="true" [rows]="8" />
+        @if (ex.output) {
+          <app-console-output title="Résultat de l’exemple" [output]="ex.output" />
+        }
+      }
+    </div>
+  }
+
+  @switch (exercise().mode) {
+    @case ('PYODIDE') {
+      <app-code-editor
+        label="Python"
+        language="python"
+        [value]="code()"
+        (valueChange)="code.set($event)"
+        [rows]="10" />
+      <div class="ex__actions">
+        <button type="button" class="btn btn--accent" (click)="run()" [disabled]="busy()">
+          {{ runLabel() }}
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="reset()">Réinitialiser</button>
+      </div>
+      <app-console-output
+        [output]="runOutput()?.stdout || ''"
+        [error]="runOutput()?.error || null" />
+    }
+
+    @case ('LIVE_PREVIEW') {
+      <div class="ex__cols">
+        <div class="ex__col">
+          @if (hasHtml()) {
+            <app-code-editor label="HTML" language="html" [value]="html()" (valueChange)="html.set($event)" [rows]="8" />
+          }
+          @if (hasCss()) {
+            <app-code-editor label="CSS" language="css" [value]="css()" (valueChange)="css.set($event)" [rows]="8" />
+          }
+          <div class="ex__actions">
+            <button type="button" class="btn btn--accent" (click)="run()">Vérifier</button>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="reset()">Réinitialiser</button>
+          </div>
+        </div>
+        <div class="ex__col">
+          <app-live-preview [html]="html()" [css]="css()" />
+        </div>
+      </div>
+    }
+
+    @case ('OUTPUT_CHECK') {
+      <app-code-editor [label]="codeLabel()" [language]="codeLang()" [value]="code()" (valueChange)="code.set($event)" [rows]="10" />
+      <div class="ex__actions">
+        <button type="button" class="btn btn--accent" (click)="run()" [disabled]="busy()">
+          {{ runLabel() }}
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="reset()">Réinitialiser</button>
+      </div>
+      <app-console-output
+        [output]="runOutput()?.stdout || ''"
+        [error]="runOutput()?.error || null" />
+    }
+  }
+
+  @if (result(); as r) {
+    <div class="alert" [class.alert--ok]="r.passed" [class.alert--err]="!r.passed">
+      @if (r.passed) {
+        ✓ Bravo, exercice réussi&nbsp;!
+      } @else {
+        {{ r.detail || 'Ce n’est pas encore ça — réessaie.' }}
+      }
+    </div>
+  }
+
+  @if ((exercise().hints?.length ?? 0) > 0) {
+    <details class="ex__aside">
+      <summary>Besoin d’un indice&nbsp;?</summary>
+      <ul>
+        @for (hint of exercise().hints ?? []; track hint) {
+          <li [innerHTML]="hint"></li>
+        }
+      </ul>
+    </details>
+  }
+
+  @if (solution(); as sol) {
+    <details class="ex__aside">
+      <summary>Voir la solution</summary>
+      <pre class="ex__solution mono">{{ sol }}</pre>
+    </details>
+  }
+</div>

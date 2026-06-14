@@ -1,0 +1,24 @@
+.redeem {
+  display: flex;
+  justify-content: center;
+  padding-block: clamp(40px, 9vw, 110px);
+}
+.redeem__card {
+  width: 100%;
+  max-width: 440px;
+}
+.redeem__card h2 { margin: 0.5rem 0 0.3rem; }
+.redeem__card .muted { margin-bottom: 1.2rem; }
+
+.redeem__hint {
+  margin-top: 1rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.redeem__alt {
+  margin: 1.2rem 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.auth__link { color: var(--accent); font-weight: 500; text-decoration: none; }
+.auth__link:hover { text-decoration: underline; }

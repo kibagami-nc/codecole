@@ -1,0 +1,86 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  /* La navbar reste fixe pendant la transition de page (pas de fondu/saut). */
+  view-transition-name: topbar;
+}
+
+.topbar__inner {
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+.brand__mark {
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+.brand__name {
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin-right: auto;
+}
+.nav a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.92rem;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.nav a:hover { color: var(--ink); }
+.nav a.active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.user__name {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+/* Sur les pages publiques (pas de nav), pousse la pastille à droite. */
+.topbar .tag { margin-left: auto; }
+
+.app-main {
+  flex: 1;
+}
+
+@media (max-width: 620px) {
+  .topbar__inner { gap: 0.85rem; }
+  .nav { gap: 0.85rem; }
+  .nav a { font-size: 0.85rem; }
+  .user__name { display: none; }
+  .brand__name { display: none; }
+}

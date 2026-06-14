@@ -1,0 +1,106 @@
+<section class="students container section">
+  <a routerLink="/teacher" class="back">&larr; Tableau de bord</a>
+
+  <header class="students__head">
+    <p class="label">Espace professeur</p>
+    <h1>Élèves &amp; codes</h1>
+  </header>
+
+  @if (error()) { <div class="alert alert--err">{{ error() }}</div> }
+  @if (notice()) { <div class="alert alert--ok">{{ notice() }}</div> }
+
+  @if (loading()) {
+    <p class="muted">Chargement…</p>
+  } @else if (!classInfo()) {
+    <div class="card">
+      <h3>Créer votre classe</h3>
+      <p class="muted">Un professeur gère une seule classe. Donnez-lui un nom pour commencer.</p>
+      <form class="row-form" (ngSubmit)="createClass()">
+        <input class="input" name="className" placeholder="Ex. Terminale SIO 2026"
+               [ngModel]="className()" (ngModelChange)="className.set($event)" required>
+        <button type="submit" class="btn btn--accent">Créer la classe</button>
+      </form>
+    </div>
+  } @else {
+    <p class="students__class">Classe : <strong>{{ classInfo()!.name }}</strong></p>
+
+    <!-- Ajout d'élèves -->
+    <div class="card">
+      <h3>Ajouter des élèves</h3>
+      <p class="muted">Saisissez les noms ; un code de première connexion est généré pour chacun.</p>
+      <form (ngSubmit)="submitStudents()">
+        @for (row of rows(); track $index) {
+          <div class="row-form">
+            <input class="input" placeholder="Prénom" [ngModelOptions]="{ standalone: true }"
+                   [ngModel]="row.prenom" (ngModelChange)="setRow($index, 'prenom', $event)">
+            <input class="input" placeholder="Nom" [ngModelOptions]="{ standalone: true }"
+                   [ngModel]="row.nom" (ngModelChange)="setRow($index, 'nom', $event)">
+            <button type="button" class="btn btn--ghost btn--sm" (click)="removeRow($index)"
+                    [disabled]="rows().length === 1" aria-label="Retirer">✕</button>
+          </div>
+        }
+        <div class="students__actions">
+          <button type="button" class="btn btn--sm" (click)="addRow()">+ Ajouter une ligne</button>
+          <button type="submit" class="btn btn--accent">Générer les codes</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Codes fraîchement générés -->
+    @if (created().length > 0) {
+      <div class="card codes">
+        <h3>Codes générés</h3>
+        <p class="codes__warn">⚠ Notez ces codes maintenant : ils ne seront plus affichés ensuite.</p>
+        <ul class="codes__list">
+          @for (c of created(); track c.id) {
+            <li>
+              <span>{{ c.prenom }} {{ c.nom }}</span>
+              <code class="codes__code mono">{{ c.code }}</code>
+              <button type="button" class="btn btn--sm" (click)="copy(c.code)">Copier</button>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    <!-- Liste de la classe -->
+    @if (roster().length > 0) {
+      <div class="grid-wrap">
+        <table class="grid">
+          <thead>
+            <tr><th>Élève</th><th>Email</th><th>Statut</th><th>Code</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (s of roster(); track s.id) {
+              <tr>
+                <td>{{ s.prenom }} {{ s.nom }}</td>
+                <td class="mono">{{ s.email || '—' }}</td>
+                <td>
+                  @if (s.status === 'ACTIVE') { <span class="tag tag--ok">Actif</span> }
+                  @else { <span class="tag">En attente</span> }
+                </td>
+                <td class="mono">
+                  @if (regenerated()[s.id]) {
+                    <strong>{{ regenerated()[s.id] }}</strong>
+                  } @else if (s.codeRedeemed) {
+                    <span class="muted">utilisé</span>
+                  } @else if (s.hasCode) {
+                    <span class="muted">{{ s.codePrefix }}-•••••</span>
+                  } @else { — }
+                </td>
+                <td>
+                  @if (s.status !== 'ACTIVE') {
+                    <button type="button" class="btn btn--sm" (click)="regenerate(s.id)">Nouveau code</button>
+                  }
+                  @if (regenerated()[s.id]) {
+                    <button type="button" class="btn btn--sm" (click)="copy(regenerated()[s.id])">Copier</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>

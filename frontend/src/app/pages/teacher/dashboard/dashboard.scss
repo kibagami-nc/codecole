@@ -1,0 +1,55 @@
+.teacher__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(1.4rem, 4vw, 2.4rem);
+}
+.teacher__head h1 { margin: 0.3rem 0 0; }
+
+.empty {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: clamp(28px, 6vw, 56px);
+}
+.empty h3 { margin: 0; }
+.empty .btn { margin-top: 0.5rem; }
+
+.grid-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  min-width: 640px;
+}
+.grid th, .grid td {
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.grid thead th {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface);
+}
+.grid tbody tr:last-child td { border-bottom: 0; }
+.grid tbody tr:hover { background: var(--surface); }
+
+.grid__name { min-width: 180px; }
+.grid__student { display: block; font-weight: 500; color: var(--ink); }
+.grid__email { display: block; font-size: 0.74rem; color: var(--faint); }
+.grid__num, .grid__lang, .grid__cell { text-align: center; }
+.grid__action { text-align: right; white-space: nowrap; }
+.grid__cell { color: var(--faint); }
+.grid__cell--has { color: var(--accent); font-weight: 500; }

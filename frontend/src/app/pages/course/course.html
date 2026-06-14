@@ -1,0 +1,75 @@
+<section class="course container section">
+  <div class="course__actions no-print">
+    <a [routerLink]="['/learn', lang()]" class="back">&larr; Retour au parcours</a>
+    <button type="button" class="btn btn--accent" (click)="print()">📄 Télécharger en PDF</button>
+  </div>
+
+  @if (chapter(); as ch) {
+    <!-- Page de couverture -->
+    <header class="cover">
+      <div class="cover__brand mono">&rsaquo;_ CodeCole</div>
+      <p class="cover__kicker mono">Cours · {{ meta()?.name }}</p>
+      <h1 class="cover__title">{{ ch.title }}</h1>
+      @if (ch.summary) { <p class="cover__sub">{{ ch.summary }}</p> }
+
+      <div class="cover__toc">
+        <p class="cover__toc-label mono">Au programme</p>
+        <ol>
+          @for (lesson of lessons(); track lesson.slug) {
+            <li>{{ lesson.title }}</li>
+          }
+        </ol>
+      </div>
+
+      <p class="cover__foot mono">CodeCole — apprendre à coder depuis zéro</p>
+      <p class="course__hint no-print muted">
+        Astuce : dans la fenêtre d’impression, choisis « Enregistrer au format PDF ».
+      </p>
+    </header>
+
+    <!-- Contenu -->
+    @for (lesson of lessons(); track lesson.slug; let i = $index) {
+      <article class="course__lesson">
+        <h2 class="course__lesson-title">
+          <span class="course__num mono">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          {{ lesson.title }}
+        </h2>
+        @for (step of steps(lesson); track $index) {
+          <div class="course__step">
+            @if (step.kind === 'exercise' && step.exercise; as ex) {
+              <div class="course__ex">
+                <p class="course__ex-label mono">Exercice — mise en pratique</p>
+                <div class="course__ex-prompt" [innerHTML]="ex.prompt"></div>
+
+                @if (ex.mode === 'OUTPUT_CHECK' && ex.starterCode) {
+                  <p class="course__ex-sub mono">Le programme</p>
+                  <pre class="course__code mono">{{ ex.starterCode }}</pre>
+                }
+                @if (ex.mode === 'PYODIDE' && ex.solution) {
+                  <p class="course__ex-sub mono">Solution commentée</p>
+                  <pre class="course__code mono">{{ ex.solution }}</pre>
+                }
+                @if (ex.mode === 'LIVE_PREVIEW' && ex.starterHtml) {
+                  <p class="course__ex-sub mono">Point de départ</p>
+                  <pre class="course__code mono">{{ ex.starterHtml }}</pre>
+                }
+                @if (ex.expectedOutput) {
+                  <p class="course__ex-sub mono">Résultat attendu</p>
+                  <pre class="course__code course__code--out mono">{{ ex.expectedOutput }}</pre>
+                }
+                @if (ex.expectedContains?.length) {
+                  <p class="course__ex-sub mono">Le code doit contenir</p>
+                  <p class="course__ex-contains mono">{{ ex.expectedContains?.join(' · ') }}</p>
+                }
+              </div>
+            } @else {
+              <app-lesson-step [step]="step" />
+            }
+          </div>
+        }
+      </article>
+    }
+  } @else {
+    <p class="muted">Cours introuvable.</p>
+  }
+</section>

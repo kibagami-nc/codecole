@@ -1,0 +1,72 @@
+<section class="sandbox container section">
+  <header class="sandbox__head">
+    <p class="label">Bac à sable</p>
+    <h1>Code librement</h1>
+    <p class="muted">Hors leçon : écris ton propre code et exécute-le tout de suite.</p>
+  </header>
+
+  <div class="seg" role="tablist">
+    <button type="button" class="seg__btn" [class.active]="mode() === 'python'"
+            (click)="mode.set('python')">Python</button>
+    <button type="button" class="seg__btn" [class.active]="mode() === 'web'"
+            (click)="mode.set('web')">Web · HTML / CSS / JS</button>
+    @for (s of scratchLangs; track s.mode) {
+      <button type="button" class="seg__btn" [class.active]="mode() === s.mode"
+              (click)="mode.set(s.mode)">{{ s.tab }}</button>
+    }
+  </div>
+
+  @switch (mode()) {
+    @case ('python') {
+      <div class="py">
+        <app-code-editor language="python" label="main.py"
+          [value]="pythonCode()" (valueChange)="pythonCode.set($event)" [rows]="14" />
+        <div class="py__actions">
+          <button type="button" class="btn btn--accent" (click)="runPython()" [disabled]="pyodide.busy()">
+            {{ runLabel() }}
+          </button>
+        </div>
+        <app-console-output
+          [output]="runOutput()?.stdout || ''"
+          [error]="runOutput()?.error || null" />
+      </div>
+    }
+    @case ('web') {
+      <div class="web">
+        <div class="web__html">
+          <app-code-editor language="html" label="index.html"
+            [value]="html()" (valueChange)="html.set($event)" [rows]="7" />
+        </div>
+        <div class="web__css">
+          <app-code-editor language="css" label="style.css"
+            [value]="css()" (valueChange)="css.set($event)" [rows]="7" />
+        </div>
+        <div class="web__js">
+          <app-code-editor language="javascript" label="script.js"
+            [value]="js()" (valueChange)="js.set($event)" [rows]="9" />
+        </div>
+        <div class="web__preview">
+          <app-live-preview [html]="html()" [css]="css()" [js]="js()" />
+          <p class="web__hint muted">L’aperçu se met à jour automatiquement.</p>
+        </div>
+      </div>
+    }
+    @default {
+      @if (currentScratch(); as s) {
+        <div class="scratch">
+          <app-code-editor [language]="s.lang" [label]="s.file"
+            [value]="scratch()[s.mode]" (valueChange)="setScratch(s.mode, $event)" [rows]="14" />
+          <div class="scratch__actions">
+            <button type="button" class="btn btn--accent" (click)="runScratch(s)" [disabled]="runner.busy()">
+              {{ scratchRunLabel() }}
+            </button>
+          </div>
+          <app-console-output
+            [output]="scratchOut()[s.mode]?.stdout || ''"
+            [error]="scratchOut()[s.mode]?.error || null" />
+          <p class="scratch__note muted">{{ scratchNotes[s.mode] }}</p>
+        </div>
+      }
+    }
+  }
+</section>

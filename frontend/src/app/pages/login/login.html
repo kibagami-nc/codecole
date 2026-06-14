@@ -1,0 +1,59 @@
+<section class="auth container">
+  <div class="auth__intro">
+    <p class="label">01 — Bienvenue</p>
+    <h1>Apprendre à coder,<br>depuis zéro.</h1>
+    <p class="auth__lede">
+      Python, HTML, CSS, Java, C et PHP — à ton rythme, avec des exercices que
+      tu exécutes directement dans le navigateur.
+    </p>
+    <ul class="auth__langs mono">
+      <li>Python</li><li>HTML</li><li>CSS</li><li>Java</li><li>C</li><li>PHP</li>
+    </ul>
+  </div>
+
+  <div class="auth__panel card">
+    <h2>Connexion</h2>
+
+    <form (ngSubmit)="submit()">
+      <div class="field">
+        <label for="email">Adresse email</label>
+        <input id="email" name="email" type="email" class="input" autocomplete="email"
+               [ngModel]="email()" (ngModelChange)="email.set($event)" required>
+      </div>
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" class="input" autocomplete="current-password"
+               [ngModel]="password()" (ngModelChange)="password.set($event)" required>
+      </div>
+
+      @if (error()) {
+        <div class="alert alert--err">{{ error() }}</div>
+      }
+
+      <button type="submit" class="btn btn--accent btn--block" [disabled]="loading()">
+        {{ loading() ? 'Connexion…' : 'Se connecter' }}
+      </button>
+    </form>
+
+    @if (googleEnabled()) {
+      <div class="auth__sep"><span>ou</span></div>
+      <button type="button" class="btn btn--block" (click)="google()">Continuer avec Google</button>
+    }
+
+    <p class="auth__alt">
+      Première connexion avec un code distribué par ton prof&nbsp;?
+      <a routerLink="/redeem" class="auth__link">Utiliser mon code</a>
+    </p>
+
+    @if (isMock) {
+      <div class="auth__demo">
+        <p class="label">Comptes de démonstration</p>
+        <ul>
+          <li><strong>Prof</strong> · prof&#64;codecole.fr / demo1234</li>
+          <li><strong>Élève</strong> · eleve&#64;codecole.fr / demo1234</li>
+          <li><strong>Code 1re connexion</strong> · <span class="mono">DEMO-LEA</span></li>
+        </ul>
+      </div>
+    }
+  </div>
+</section>

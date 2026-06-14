@@ -1,0 +1,75 @@
+.back {
+  display: inline-block;
+  margin-bottom: 1.4rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.back:hover { color: var(--ink); }
+
+.sd__head { margin-bottom: 1.4rem; }
+.sd__head h1 { margin: 0.3rem 0 0.3rem; }
+.sd__meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: clamp(1.6rem, 4vw, 2.4rem);
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(14px, 2.5vw, 22px);
+  text-align: center;
+}
+.stat__num { display: block; font-family: var(--serif); font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1; }
+.stat__den { font-size: 0.5em; color: var(--muted); }
+.stat__label { font-size: 0.78rem; color: var(--muted); }
+
+.lang-block { margin-bottom: clamp(1.6rem, 4vw, 2.4rem); }
+.lang-block__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+.lang-block__head h2 { margin: 0; }
+.lang-block__count { font-size: 0.85rem; color: var(--muted); }
+
+.bar {
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+.bar__fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
+
+.chap { margin-bottom: 1rem; }
+.chap__title {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 0.3rem;
+}
+.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-soft); }
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.5rem 0.1rem;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 0.92rem;
+}
+.row--exam .row__name { color: var(--ink-soft); }
+.row__right { display: flex; align-items: center; gap: 0.6rem; flex: none; }
+.row__score { font-size: 0.78rem; color: var(--muted); }
+.row__todo { font-size: 0.82rem; color: var(--faint); }
+
+@media (max-width: 560px) {
+  .stats { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,71 @@
+<section class="lang-page container section">
+  <a routerLink="/learn" class="back">&larr; Tous les langages</a>
+
+  @if (meta(); as m) {
+    <header class="lang-page__head">
+      <p class="label">Parcours</p>
+      <h1>{{ m.name }}</h1>
+      <p class="muted">Suis le chemin : chaque étape se débloque quand tu réussis la précédente.</p>
+    </header>
+  }
+
+  @if (chapters().length === 0) {
+    <p class="muted">Les leçons de ce langage arrivent bientôt.</p>
+  } @else {
+    @for (chapter of chapters(); track chapter.slug; let ci = $index) {
+      <section class="chapter">
+        <header class="chapter__head">
+          <div class="chapter__title">
+            <span class="chapter__num mono">Chapitre {{ ci + 1 }}</span>
+            <h2>{{ chapter.title }}</h2>
+          </div>
+          <a class="chapter__pdf" [routerLink]="['/learn', lang(), 'cours', chapter.slug]">📄 Cours (PDF)</a>
+        </header>
+
+        <div class="path">
+          @for (lesson of lessonsOf(chapter); track lesson.slug; let i = $index) {
+            @let st = lessonState(lesson.slug);
+            @if (st === 'locked') {
+              <div class="node node--locked">
+                <span class="node__marker">🔒</span>
+                <span class="node__body">
+                  <span class="node__title">{{ lesson.title }}</span>
+                  <span class="node__sub muted">Verrouillé</span>
+                </span>
+              </div>
+            } @else {
+              <a class="node node--{{ st }}" [routerLink]="['/learn', lang(), lesson.slug]">
+                <span class="node__marker">
+                  @if (st === 'completed') { ✓ } @else { {{ i + 1 }} }
+                </span>
+                <span class="node__body">
+                  <span class="node__title">{{ lesson.title }}</span>
+                  <span class="node__sub muted">{{ st === 'completed' ? 'Terminé' : 'À faire' }}</span>
+                </span>
+              </a>
+            }
+          }
+
+          @let est = examState(chapter);
+          @if (est === 'locked') {
+            <div class="node node--exam node--locked">
+              <span class="node__marker">★</span>
+              <span class="node__body">
+                <span class="node__title">{{ chapter.exam.title }}</span>
+                <span class="node__sub muted">Termine les leçons du chapitre</span>
+              </span>
+            </div>
+          } @else {
+            <a class="node node--exam node--{{ est }}" [routerLink]="['/learn', lang(), 'exam', chapter.exam.slug]">
+              <span class="node__marker">★</span>
+              <span class="node__body">
+                <span class="node__title">{{ chapter.exam.title }}</span>
+                <span class="node__sub muted">{{ est === 'completed' ? 'Réussi' : 'Examen final — prêt' }}</span>
+              </span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  }
+</section>

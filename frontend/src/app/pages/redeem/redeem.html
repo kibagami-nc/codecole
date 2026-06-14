@@ -1,0 +1,48 @@
+<section class="redeem container">
+  <div class="redeem__card card">
+    <p class="label">Première connexion</p>
+
+    @if (step() === 'code') {
+      <h2>Entre ton code</h2>
+      <p class="muted">Ton professeur t’a remis un code personnel. Saisis-le pour créer ton accès.</p>
+      <form (ngSubmit)="submitCode()">
+        <div class="field">
+          <label for="code">Code</label>
+          <input id="code" name="code" type="text" class="input mono" placeholder="XXXXX-XXXXXX"
+                 autocomplete="one-time-code"
+                 [ngModel]="code()" (ngModelChange)="code.set($event)" required>
+        </div>
+        @if (error()) { <div class="alert alert--err">{{ error() }}</div> }
+        <button type="submit" class="btn btn--accent btn--block" [disabled]="loading()">
+          {{ loading() ? 'Vérification…' : 'Valider le code' }}
+        </button>
+      </form>
+      @if (isMock) {
+        <p class="redeem__hint">Démo : essaie le code <span class="mono">DEMO-LEA</span>.</p>
+      }
+    } @else {
+      <h2>Crée ton accès</h2>
+      @if (greeting()) { <p class="muted">Bonjour {{ greeting() }} 👋 Choisis tes identifiants.</p> }
+      <form (ngSubmit)="submitCredentials()">
+        <div class="field">
+          <label for="r-email">Adresse email</label>
+          <input id="r-email" name="email" type="email" class="input" autocomplete="email"
+                 [ngModel]="email()" (ngModelChange)="email.set($event)" required>
+        </div>
+        <div class="field">
+          <label for="r-password">Mot de passe (8 caractères min.)</label>
+          <input id="r-password" name="password" type="password" class="input" autocomplete="new-password"
+                 [ngModel]="password()" (ngModelChange)="password.set($event)" required minlength="8">
+        </div>
+        @if (error()) { <div class="alert alert--err">{{ error() }}</div> }
+        <button type="submit" class="btn btn--accent btn--block" [disabled]="loading()">
+          {{ loading() ? 'Création…' : 'Créer mon compte et commencer' }}
+        </button>
+      </form>
+    }
+
+    <p class="redeem__alt">
+      <a routerLink="/login" class="auth__link">Retour à la connexion</a>
+    </p>
+  </div>
+</section>

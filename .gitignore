@@ -1,0 +1,22 @@
+# Dépendances
+node_modules/
+
+# Builds
+/frontend/dist/
+/frontend/.angular/
+/backend/target/
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Env / secrets
+*.env
+.env.local

@@ -1,0 +1,79 @@
+<section class="lesson container section">
+  <a [routerLink]="['/learn', lang()]" class="back">&larr; {{ meta()?.name }}</a>
+
+  @if (lesson(); as l) {
+    @if (locked()) {
+      <div class="card locked">
+        <p class="label">Étape verrouillée</p>
+        <h3>Pas encore débloquée</h3>
+        <p class="muted">Termine la leçon précédente — ou réussis l’exam du chapitre précédent — pour accéder à celle-ci.</p>
+        <a [routerLink]="['/learn', lang()]" class="btn btn--accent">Retour au parcours</a>
+      </div>
+    } @else {
+      <header class="lesson__head">
+        <p class="label">Leçon {{ position() }} / {{ totalLessons() }}</p>
+        <h1>{{ l.title }}</h1>
+        @if (chapter(); as ch) {
+          <a class="lesson__pdf" [routerLink]="['/learn', lang(), 'cours', ch.slug]">📄 Cours du chapitre en PDF</a>
+        }
+      </header>
+
+      <div class="steps-bar">
+        <span class="steps-bar__text mono">Étape {{ stepIndex() + 1 }} / {{ steps().length }}</span>
+        <div class="steps-bar__track">
+          <div class="steps-bar__fill" [style.width.%]="((stepIndex() + 1) / steps().length) * 100"></div>
+        </div>
+      </div>
+
+      <!-- Une seule étape, recréée à chaque navigation (clé = index). -->
+      @if (currentStep(); as step) {
+        @for (s of [step]; track stepIndex()) {
+          <div class="lesson__step">
+            <app-lesson-step
+              [step]="s"
+              [codeLabel]="meta()?.name || 'Programme'"
+              [codeLang]="lang()"
+              (attempt)="onAttempt($event)" />
+          </div>
+        }
+      }
+
+      <nav class="stepper-nav">
+        <button type="button" class="btn" (mousedown)="$event.preventDefault()" (click)="prev()" [disabled]="stepIndex() === 0">
+          &larr; Précédent
+        </button>
+
+        @if (!isLastStep()) {
+          <button type="button" class="btn btn--solid" [class.btn--locked]="!canAdvance()"
+                  (mousedown)="$event.preventDefault()" (click)="nextStep()">
+            Suivant &rarr;
+          </button>
+        } @else if (isLastOfChapter()) {
+          <button type="button" class="btn btn--accent" [class.btn--locked]="!canAdvance()"
+                  (mousedown)="$event.preventDefault()" (click)="goExam()">
+            Passer l’exam &rarr;
+          </button>
+        } @else if (next()) {
+          <button type="button" class="btn btn--solid" [class.btn--locked]="!canAdvance()"
+                  (mousedown)="$event.preventDefault()" (click)="goNextLesson()">
+            Leçon suivante &rarr;
+          </button>
+        } @else {
+          <a [routerLink]="['/learn', lang()]" class="btn btn--solid">Retour au parcours</a>
+        }
+      </nav>
+
+      @if (!canAdvance()) {
+        <p class="stepper-hint muted">Réussis l’exercice pour débloquer la suite.</p>
+      } @else if (isLastStep() && isLastOfChapter()) {
+        <p class="stepper-hint muted">Réussis l’exam du chapitre pour débloquer le chapitre suivant.</p>
+      }
+
+      @if (isComplete()) {
+        <div class="lesson__done alert alert--ok">✓ Leçon terminée — beau travail&nbsp;!</div>
+      }
+    }
+  } @else {
+    <p class="muted">Leçon introuvable.</p>
+  }
+</section>

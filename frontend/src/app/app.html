@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar__inner container">
+    <a class="brand" [routerLink]="auth.isAuthenticated() ? auth.homeRoute() : '/login'">
+      <span class="brand__mark mono">&rsaquo;_</span>
+      <span class="brand__name">CodeCole</span>
+    </a>
+
+    @if (auth.isAuthenticated()) {
+      <nav class="nav">
+        @if (auth.role() === 'STUDENT') {
+          <a routerLink="/learn" routerLinkActive="active">Apprendre</a>
+          <a routerLink="/bac-a-sable" routerLinkActive="active">Bac à sable</a>
+        } @else {
+          <a routerLink="/teacher" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Tableau de bord</a>
+          <a routerLink="/teacher/students" routerLinkActive="active">Élèves &amp; codes</a>
+        }
+      </nav>
+      <div class="user">
+        <span class="user__name">{{ displayName() }}</span>
+        <button type="button" class="btn btn--sm" (click)="logout()">Déconnexion</button>
+      </div>
+    } @else if (isMock) {
+      <span class="tag tag--accent" title="L'application tourne sans backend (données locales de démonstration).">mode démo</span>
+    }
+  </div>
+</header>
+
+<main class="app-main">
+  <router-outlet />
+</main>

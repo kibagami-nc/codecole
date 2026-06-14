@@ -1,0 +1,72 @@
+<section class="exam container section">
+  @if (data(); as d) {
+    <a [routerLink]="['/learn', lang()]" class="back">&larr; {{ meta()?.name }}</a>
+
+    <header class="exam__head">
+      <p class="label">Examen final</p>
+      <h1>{{ d.exam.title }}</h1>
+      <p class="muted">Tu dois réussir chaque question pour valider l’examen. Tu peux recommencer autant de fois que tu veux.</p>
+    </header>
+
+    @if (exercises().length === 0) {
+      <p class="muted">Cet examen n’a pas encore d’exercices.</p>
+    } @else if (!finished()) {
+      <div class="steps-bar">
+        <span class="steps-bar__text mono">Question {{ stepIndex() + 1 }} / {{ exercises().length }}</span>
+        <div class="steps-bar__track">
+          <div class="steps-bar__fill" [style.width.%]="((stepIndex() + 1) / exercises().length) * 100"></div>
+        </div>
+      </div>
+
+      @if (currentExercise(); as cur) {
+        @for (ex of [cur]; track currentKey()) {
+          <app-exercise-stage
+            [def]="ex"
+            [codeLabel]="meta()?.name || 'Programme'"
+            [codeLang]="lang()"
+            [examMode]="true"
+            (attempt)="onAttempt(ex.slug, $event)" />
+        }
+      }
+
+      <nav class="stepper-nav">
+        <button type="button" class="btn" (mousedown)="$event.preventDefault()" (click)="prev()" [disabled]="stepIndex() === 0">&larr; Précédent</button>
+        @if (!isLast()) {
+          <button type="button" class="btn btn--solid" [class.btn--locked]="!currentPassed()" (mousedown)="$event.preventDefault()" (click)="nextStep()">Question suivante &rarr;</button>
+        } @else {
+          <button type="button" class="btn btn--accent" [class.btn--locked]="!currentPassed()" (mousedown)="$event.preventDefault()" (click)="finish()">Terminer l’examen</button>
+        }
+      </nav>
+
+      @if (!currentPassed()) {
+        <p class="stepper-hint muted">Réussis cette question pour {{ isLast() ? 'terminer l’examen' : 'passer à la suivante' }}.</p>
+      }
+    } @else {
+      <div class="result card" [class.result--ok]="success()" [class.result--ko]="!success()">
+        <p class="label">{{ success() ? 'Réussi' : 'À retravailler' }}</p>
+        <div class="result__score">{{ score() }}<span>%</span></div>
+        <p class="muted">{{ passedCount() }} / {{ exercises().length }} questions réussies — seuil {{ d.exam.passScore }}%.</p>
+
+        <ul class="result__list">
+          @for (ex of exercises(); track ex.slug; let i = $index) {
+            <li>
+              <span>Question {{ i + 1 }}</span>
+              @if (results()[ex.slug]?.passed) {
+                <span class="tag tag--ok">réussie</span>
+              } @else {
+                <span class="tag tag--err">manquée</span>
+              }
+            </li>
+          }
+        </ul>
+
+        <div class="result__actions">
+          <button type="button" class="btn btn--accent" (click)="retry()">Recommencer</button>
+          <a [routerLink]="['/learn', lang()]" class="btn">Retour au parcours</a>
+        </div>
+      </div>
+    }
+  } @else {
+    <p class="muted">Examen introuvable.</p>
+  }
+</section>

@@ -1,0 +1,90 @@
+<section class="sd container section">
+  <a routerLink="/teacher" class="back">&larr; Tableau de bord</a>
+
+  @if (loading()) {
+    <p class="muted">Chargement…</p>
+  } @else if (error()) {
+    <div class="alert alert--err">{{ error() }}</div>
+  } @else if (detail(); as d) {
+    <header class="sd__head">
+      <div>
+        <p class="label">Fiche élève</p>
+        <h1>{{ fullName() }}</h1>
+        <p class="sd__meta mono">
+          {{ d.email || 'email non défini' }}
+          @if (d.status === 'ACTIVE') { · <span class="tag tag--ok">Actif</span> }
+          @else { · <span class="tag">En attente</span> }
+          @if (d.hasCode && !d.codeRedeemed) { · <span class="tag tag--accent">code {{ d.codePrefix }}-•••••</span> }
+        </p>
+      </div>
+    </header>
+
+    <!-- Synthèse -->
+    <div class="stats">
+      <div class="stat">
+        <span class="stat__num">{{ completedLessons() }}<span class="stat__den">/{{ totalLessons() }}</span></span>
+        <span class="stat__label">leçons terminées</span>
+      </div>
+      <div class="stat">
+        <span class="stat__num">{{ examsPassed() }}</span>
+        <span class="stat__label">examens réussis</span>
+      </div>
+      <div class="stat">
+        <span class="stat__num">{{ scoreTotal() }}</span>
+        <span class="stat__label">points cumulés</span>
+      </div>
+    </div>
+
+    <!-- Détail par langage -->
+    @for (lang of languages; track lang.code) {
+      <section class="lang-block">
+        <header class="lang-block__head">
+          <h2>{{ lang.name }}</h2>
+          <span class="lang-block__count mono">{{ langDone(lang.code) }}/{{ langTotal(lang.code) }}</span>
+        </header>
+        <div class="bar">
+          <div class="bar__fill" [style.width.%]="langTotal(lang.code) ? (langDone(lang.code) / langTotal(lang.code)) * 100 : 0"></div>
+        </div>
+
+        @for (chapter of chaptersOf(lang.code); track chapter.slug) {
+          <div class="chap">
+            <p class="chap__title mono">{{ chapter.title }}</p>
+            <ul class="rows">
+              @for (lesson of lessonsOf(chapter); track lesson.slug) {
+                <li class="row">
+                  <span class="row__name">{{ lesson.title }}</span>
+                  <span class="row__right">
+                    @if (statusOf(lesson.slug) === 'COMPLETED') {
+                      <span class="row__score mono">{{ scoreOf(lesson.slug) }} pts</span>
+                      <span class="tag tag--ok">Terminé</span>
+                    } @else if (statusOf(lesson.slug) === 'STARTED') {
+                      <span class="tag tag--accent">En cours</span>
+                    } @else {
+                      <span class="row__todo">—</span>
+                    }
+                  </span>
+                </li>
+              }
+              <li class="row row--exam">
+                <span class="row__name">★ {{ chapter.exam.title }}</span>
+                <span class="row__right">
+                  @if (statusOf(chapter.exam.slug) === 'COMPLETED') {
+                    <span class="row__score mono">{{ scoreOf(chapter.exam.slug) }}%</span>
+                    <span class="tag tag--ok">Réussi</span>
+                  } @else if (statusOf(chapter.exam.slug) === 'STARTED') {
+                    <span class="row__score mono">{{ scoreOf(chapter.exam.slug) }}%</span>
+                    <span class="tag tag--err">Échoué</span>
+                  } @else {
+                    <span class="row__todo">non passé</span>
+                  }
+                </span>
+              </li>
+            </ul>
+          </div>
+        }
+      </section>
+    }
+  } @else {
+    <p class="muted">Élève introuvable.</p>
+  }
+</section>

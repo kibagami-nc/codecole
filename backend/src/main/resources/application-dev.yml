@@ -1,0 +1,26 @@
+# ============================================================================
+# Profil "dev" — PostgreSQL local géré sous DBeaver.
+#   Base    : code
+#   Hôte    : localhost:5432
+#   User    : postgres
+#   Pass    : variable d'env DB_PASSWORD (défaut "postgres")
+# ============================================================================
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/code
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate     # passer à "none" si la validation échoue au démarrage
+    properties:
+      hibernate:
+        format_sql: true
+
+# Seed automatique d'un prof démo + classe + élèves (profil dev uniquement).
+app:
+  demo:
+    seed: true

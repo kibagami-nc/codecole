@@ -1,0 +1,45 @@
+# ============================================================================
+# Configuration de base CodeCole — voir application-dev.yml pour le profil dev.
+# Lancer en dev :  mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# (le profil "dev" est activé par défaut ci-dessous)
+# ============================================================================
+spring:
+  application:
+    name: codecole-api
+  profiles:
+    default: dev
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # le schéma appartient à db/00_schema.sql
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+
+# --- Paramètres applicatifs --------------------------------------------------
+app:
+  # Secret de signature JWT (HS256) — DOIT faire au moins 32 caractères.
+  # À surcharger en production via la variable d'environnement APP_JWT_SECRET.
+  jwt:
+    secret: ${APP_JWT_SECRET:codecole-dev-secret-change-me-please-32chars-min!!}
+    ttl-minutes: ${APP_JWT_TTL:720}
+
+  # Connexion Google (inerte tant que client-id est vide).
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+
+  oauth2:
+    # Où renvoyer le navigateur après une connexion Google réussie.
+    success-redirect: ${APP_OAUTH_SUCCESS_REDIRECT:http://localhost:4200/auth/callback}
+
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:4200}
+
+logging:
+  level:
+    org.springframework.security: INFO

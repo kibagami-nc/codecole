@@ -1,0 +1,36 @@
+# ============================================================================
+# Profil "h2" — démarrer le backend SANS PostgreSQL, avec juste un JDK.
+#   Base H2 en mémoire, schéma généré automatiquement depuis les entités.
+#   Idéal pour exécuter du Java (route /api/execute/java) quand le front
+#   reste en mode autonome (mock).
+#
+#   Lancer :  mvn spring-boot:run -Dspring-boot.run.profiles=h2
+#   (ou, depuis ton IDE, activer le profil "h2")
+# ============================================================================
+spring:
+  datasource:
+    url: jdbc:h2:mem:codecole;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      # H2 est vide : Hibernate crée le schéma à partir des entités (≠ profil
+      # dev qui valide le schéma Postgres de db/00_schema.sql).
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: true
+
+# Pas de seed nécessaire : l'exécution de code n'utilise pas la base.
+# Mets `seed: true` si tu veux aussi des données de démo dans H2.
+app:
+  demo:
+    seed: false
+
+# CORS : autorise le front sur le port 4300 (en plus de 4200).
+# (Inutile via le proxy /api du `ng serve`, mais pratique en accès direct.)
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:4300,http://localhost:4200}

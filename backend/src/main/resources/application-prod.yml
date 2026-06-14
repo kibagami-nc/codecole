@@ -1,0 +1,35 @@
+# ============================================================================
+# Profil "prod" — PostgreSQL, paramètres fournis par variables d'environnement.
+#   Lancer :  java -jar codecole-api.jar --spring.profiles.active=prod
+#   (voir DEPLOYMENT.md)
+#
+# Variables attendues :
+#   DB_URL        jdbc:postgresql://localhost:5432/code   (défaut)
+#   DB_USER       postgres
+#   DB_PASSWORD   (obligatoire)
+#   APP_JWT_SECRET            secret HS256 >= 32 caractères (obligatoire)
+#   APP_CORS_ORIGINS         https://ton-domaine
+#   APP_OAUTH_SUCCESS_REDIRECT  https://ton-domaine/auth/callback
+#   GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET  (optionnel : connexion Google)
+# ============================================================================
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/code}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      # Le schéma est géré par db/00_schema.sql (chargé une fois, voir DEPLOYMENT.md).
+      ddl-auto: validate
+
+# Pas de données de démonstration en production.
+app:
+  demo:
+    seed: false
+
+logging:
+  level:
+    org.springframework.security: WARN

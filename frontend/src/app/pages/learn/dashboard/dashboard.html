@@ -1,0 +1,23 @@
+<section class="learn container section">
+  <header class="learn__head">
+    <p class="label">Espace apprenant</p>
+    <h1>Bonjour {{ firstName() }}</h1>
+    <p class="muted">Choisis un langage pour commencer. Ta progression est enregistrée automatiquement.</p>
+  </header>
+
+  <div class="langs">
+    @for (lang of languages; track lang.code) {
+      <a class="lang" [routerLink]="['/learn', lang.code]">
+        <div class="lang__top">
+          <h3>{{ lang.name }}</h3>
+          <span class="tag">{{ modeLabel(lang.mode) }}</span>
+        </div>
+        <p class="lang__count muted">{{ total(lang.code) }} leçon{{ total(lang.code) > 1 ? 's' : '' }}</p>
+        <div class="bar" role="progressbar" [attr.aria-valuenow]="pct(lang.code)" aria-valuemin="0" aria-valuemax="100">
+          <div class="bar__fill" [style.width.%]="pct(lang.code)"></div>
+        </div>
+        <p class="lang__pct mono">{{ done(lang.code) }}/{{ total(lang.code) }} · {{ pct(lang.code) }}%</p>
+      </a>
+    }
+  </div>
+</section>
